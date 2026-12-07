@@ -1,4 +1,6 @@
 import { createClient } from '@sanity/client';
+
+import { alohaSanityProjectId } from './lib/sanity-project';
 import { createReadStream, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +45,7 @@ const dir = path.resolve(
     : fileURLToPath(new URL('../site-videos/hero', import.meta.url))
 );
 
-const projectId = process.env.SANITY_PROJECT_ID ?? 'sys9vj6r';
+const projectId = alohaSanityProjectId(process.env.SANITY_PROJECT_ID);
 const dataset = process.env.SANITY_DATASET ?? 'production';
 const token = process.env.SANITY_WRITE_TOKEN || process.env.SANITY_API_TOKEN;
 const homepageDocumentId = 'singleton-homepage';

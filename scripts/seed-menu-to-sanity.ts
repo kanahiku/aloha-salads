@@ -1,4 +1,6 @@
 import { createClient } from '@sanity/client';
+
+import { alohaSanityProjectId } from './lib/sanity-project';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,7 +22,7 @@ type SeedMenuItem = SourceMenuItem & {
   placements: Array<{ categoryId: string; order: number }>;
 };
 
-const projectId = process.env.SANITY_PROJECT_ID ?? 'sys9vj6r';
+const projectId = alohaSanityProjectId(process.env.SANITY_PROJECT_ID);
 const dataset = process.env.SANITY_DATASET ?? 'production';
 const token = process.env.SANITY_API_TOKEN;
 const menuPagePath = fileURLToPath(new URL('../src/pages/menu/index.astro', import.meta.url));

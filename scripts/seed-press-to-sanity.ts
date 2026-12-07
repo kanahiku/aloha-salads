@@ -10,7 +10,9 @@
  */
 import { createClient } from '@sanity/client';
 
-const projectId = process.env.SANITY_PROJECT_ID ?? 'sys9vj6r';
+import { alohaSanityProjectId } from './lib/sanity-project';
+
+const projectId = alohaSanityProjectId(process.env.SANITY_PROJECT_ID);
 const dataset = process.env.SANITY_DATASET ?? 'production';
 const token = process.env.SANITY_WRITE_TOKEN || process.env.SANITY_API_TOKEN;
 const commit = process.argv.includes('--commit');
@@ -115,7 +117,9 @@ async function main() {
   const tx = client.transaction();
   for (const d of docs) tx.createIfNotExists(d);
   await tx.commit();
-  console.log('Done. Cards created as published (no draft); existing cards untouched. Add photos in Studio → Press cards.');
+  console.log(
+    'Done. Cards created as published (no draft); existing cards untouched. Add photos in Studio → Press cards.'
+  );
 }
 
 main().catch((error) => {

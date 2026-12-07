@@ -1,4 +1,6 @@
 import { createClient } from '@sanity/client';
+
+import { alohaSanityProjectId } from './lib/sanity-project';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +30,7 @@ const menuItemAliases = new Map<string, string>([
 
 const commit = process.argv.includes('--commit');
 const allowPartial = process.argv.includes('--allow-partial');
-const projectId = process.env.SANITY_PROJECT_ID ?? 'sys9vj6r';
+const projectId = alohaSanityProjectId(process.env.SANITY_PROJECT_ID);
 const dataset = process.env.SANITY_DATASET ?? 'production';
 const token = process.env.SANITY_API_TOKEN;
 const imageDir = fileURLToPath(new URL('../src/menu-images', import.meta.url));

@@ -1,8 +1,8 @@
 import { createClient } from '@sanity/client';
 
-import { createClient } from '@sanity/client';
+import { alohaSanityProjectId } from './project';
 
-const projectId = import.meta.env.SANITY_PROJECT_ID ?? 'sys9vj6r';
+const projectId = alohaSanityProjectId(import.meta.env.SANITY_PROJECT_ID);
 const dataset = import.meta.env.SANITY_DATASET ?? 'production';
 const token = import.meta.env.SANITY_WRITE_TOKEN || import.meta.env.SANITY_API_TOKEN || undefined;
 

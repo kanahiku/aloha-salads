@@ -33,3 +33,6 @@ pnpm-lock.yaml
 src/menu-images/
 # Hero loop masters (encoded with scripts/encode-hero-video.sh, uploaded to Sanity)
 /site-videos/
+
+# Sanity dataset exports (npm run sanity:export)
+backups/

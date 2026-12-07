@@ -1,5 +1,7 @@
 import { createClient } from '@sanity/client';
 
+import { alohaSanityProjectId } from './lib/sanity-project';
+
 import { HOMEPAGE_DEFAULTS as d } from '../src/lib/content/homepageDefaults';
 
 /**
@@ -10,7 +12,7 @@ import { HOMEPAGE_DEFAULTS as d } from '../src/lib/content/homepageDefaults';
  *   npm run seed:homepage -- --commit
  */
 const commit = process.argv.includes('--commit');
-const projectId = process.env.SANITY_PROJECT_ID ?? 'sys9vj6r';
+const projectId = alohaSanityProjectId(process.env.SANITY_PROJECT_ID);
 const dataset = process.env.SANITY_DATASET ?? 'production';
 const token = process.env.SANITY_WRITE_TOKEN || process.env.SANITY_API_TOKEN;
 const documentId = 'singleton-homepage';

@@ -213,6 +213,13 @@ Copy `.env.example` → `.env`. Set the same keys on Vercel (Production + Previe
 | `YELP_API_KEY` | Optional | Empty skips Yelp reviews |
 | `YELP_BUSINESS_ID` | Optional | |
 | `YELP_REVIEWS_URL` | Optional | |
+| `AWS_ACCESS_KEY_ID` | Backup only | S3 upload for `npm run sanity:export -- --s3` |
+| `AWS_SECRET_ACCESS_KEY` | Backup only | |
+| `S3_BUCKET` | Backup only | Shared bucket; files go under `aloha-salads/YYYY-MM-DD/` |
+| `S3_REGION` | Backup only | Default `us-east-1` |
+| `S3_SITE` | Backup only | Must be `aloha-salads` if set |
+
+Weekly backup: `.github/workflows/sanity-backup.yml`. It skips when those secrets are missing. The export and every seed/import script refuse any Sanity project other than `sys9vj6r`.
 
 **Never put `RESEND_API_KEY` or `TURNSTILE_SECRET` on Vercel.** Those belong on the Worker.
 

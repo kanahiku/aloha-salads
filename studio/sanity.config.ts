@@ -2,14 +2,17 @@ import { defineConfig } from 'sanity';
 import { structureTool } from 'sanity/structure';
 import { visionTool } from '@sanity/vision';
 
+import { alohaSanityProjectId } from './lib/project';
 import { schemaTypes } from './schemas';
 import { structure } from './structure';
+
+const projectId = alohaSanityProjectId(process.env.SANITY_STUDIO_PROJECT_ID);
 
 export default defineConfig({
   name: 'aloha-salads',
   title: 'Aloha Salads',
 
-  projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? 'sys9vj6r',
+  projectId,
   dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
 
   plugins: [structureTool({ structure }), visionTool()],

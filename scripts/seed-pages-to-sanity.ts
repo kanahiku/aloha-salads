@@ -1,5 +1,7 @@
 import { createClient } from '@sanity/client';
 
+import { alohaSanityProjectId } from './lib/sanity-project';
+
 import { ABOUT_DEFAULTS as about } from '../src/lib/content/aboutDefaults';
 import {
   CATERING_MAIN_DEFAULTS as catering,
@@ -53,7 +55,7 @@ import { specToPortableText } from '../src/lib/content/legalPortableText';
  */
 const commit = process.argv.includes('--commit');
 const fillMissing = process.argv.includes('--fill-missing');
-const projectId = process.env.SANITY_PROJECT_ID ?? 'sys9vj6r';
+const projectId = alohaSanityProjectId(process.env.SANITY_PROJECT_ID);
 const dataset = process.env.SANITY_DATASET ?? 'production';
 const token = process.env.SANITY_WRITE_TOKEN || process.env.SANITY_API_TOKEN;
 
