@@ -85,28 +85,85 @@ const { eyebrow, title, subtitle, ctaText, ctaHref, video, poster, videoLabel = 
   // fail after client-side navigation.
   type NetworkInformation = { saveData?: boolean };
 
+  let observers: IntersectionObserver[] = [];
+
   function skip(): boolean {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
     const c = (navigator as Navigator & { connection?: NetworkInformation }).connection;
     return Boolean(c?.saveData);
   }
 
+  function playVideo(video: HTMLVideoElement) {
+    if (!video.isConnected || skip()) return;
+    // Set muted & playsInline as DOM properties (not just attributes) so browsers allow
+    // autoplay reliably after Astro View Transition swaps and bfcache restores.
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+
+    if (video.preload === 'none') {
+      video.preload = 'auto';
+      if (video.readyState === 0) video.load();
+    }
+
+    const attempt = () => {
+      video.play().catch(() => {
+        // If playback was blocked mid-transition or before metadata loaded, retry once ready.
+        if (video.readyState < 2) {
+          video.addEventListener('canplay', () => video.play().catch(() => {}), { once: true });
+        }
+      });
+    };
+
+    attempt();
+  }
+
+  function isInView(video: HTMLVideoElement): boolean {
+    const rect = video.getBoundingClientRect();
+    if (rect.height <= 0) return false;
+    const visibleH = Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0);
+    return visibleH / rect.height >= 0.25;
+  }
+
+  function cleanup() {
+    observers.forEach((obs) => obs.disconnect());
+    observers = [];
+  }
+
   function init() {
+    cleanup();
     if (skip()) return;
+
     document.querySelectorAll<HTMLVideoElement>('video[data-video-split]').forEach((video) => {
-      if (video.dataset.observed === 'true') return;
-      video.dataset.observed = 'true';
       video.muted = true;
-      new IntersectionObserver(
+      video.defaultMuted = true;
+      video.playsInline = true;
+
+      const obs = new IntersectionObserver(
         ([entry]) => {
-          if (entry?.isIntersecting) video.play().catch(() => {});
+          if (entry?.isIntersecting) playVideo(video);
           else video.pause();
         },
         { threshold: 0.25 }
-      ).observe(video);
+      );
+      obs.observe(video);
+      observers.push(obs);
+
+      // If the user navigated back with restored scroll already on this section, start immediately.
+      if (isInView(video)) playVideo(video);
+    });
+  }
+
+  function resumeVisible() {
+    if (skip() || document.hidden) return;
+    document.querySelectorAll<HTMLVideoElement>('video[data-video-split]').forEach((video) => {
+      if (isInView(video) && video.paused) playVideo(video);
     });
   }
 
   init();
   document.addEventListener('astro:page-load', init);
+  document.addEventListener('astro:before-swap', cleanup);
+  window.addEventListener('pageshow', resumeVisible);
+  document.addEventListener('visibilitychange', resumeVisible);
 </script>

@@ -90,7 +90,7 @@ const { eyebrow, title, intro, items = [], ctaText, ctaHref, id } = Astro.props;
                 ) : (
                   <>
                     {/* TODO: replace with <Image> when asset is ready */}
-                    <HeroImagePlaceholder fill class="absolute inset-0" label={`${item.title} menu item placeholder`} />
+                    <HeroImagePlaceholder fill plain class="absolute inset-0" label={`${item.title} menu item placeholder`} />
                   </>
                 )}
                 {item.badge && (

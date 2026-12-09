@@ -33,7 +33,7 @@ const { label, price, image } = Astro.props;
       ) : (
         <>
           {/* TODO: replace with <Image> when asset is ready */}
-          <HeroImagePlaceholder fill class="absolute inset-0" label={`${label} placeholder`} />
+          <HeroImagePlaceholder fill plain class="absolute inset-0" label={`${label} placeholder`} />
         </>
       )
     }
