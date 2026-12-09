@@ -2,7 +2,7 @@
 export interface Props {
   label?: string;
   fill?: boolean;
-  /** Plain grey box with only the word "Placeholder" (no icon). Used on menu and catering cards. */
+  /** Plain grey box with no icon or text. Used on menu and catering cards. */
   plain?: boolean;
   class?: string;
   style?: string;
@@ -30,9 +30,7 @@ const {
   aria-label={label}
 >
   {
-    plain ? (
-      <span class="px-4 font-heading text-h4 leading-tight">Placeholder</span>
-    ) : (
+    plain ? null : (
       <>
         <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path
