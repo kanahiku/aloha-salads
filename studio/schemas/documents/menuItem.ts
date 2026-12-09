@@ -36,6 +36,13 @@ export const menuItem = defineType({
       validation: (r) => r.required(),
     }),
     defineField({
+      name: 'badge',
+      title: 'Badge',
+      type: 'string',
+      group: 'content',
+      description: 'Optional badge overlaid on the dish photo, e.g. "Coming Soon". Leave empty for none.',
+    }),
+    defineField({
       name: 'note',
       title: 'Small note',
       type: 'string',

@@ -18,6 +18,7 @@ type FetchedMenuItem = {
   title?: string;
   slug?: string;
   description?: string;
+  badge?: string;
   note?: string;
   image?: FetchedImage | null;
   placements?: Array<{ categoryId?: string; order?: number }> | null;
@@ -42,6 +43,7 @@ const MENU_QUERY = /* groq */ `
       title,
       "slug": slug.current,
       description,
+      badge,
       note,
       "image": select(defined(photo.asset) => {
         "src": photo.asset->url,
@@ -65,6 +67,7 @@ function normalizeMenuItem(item: FetchedMenuItem): MenuItem | null {
     title: normalizeWebsiteCopy(item.title),
     ...(item.slug ? { slug: item.slug } : {}),
     ...(item.description ? { description: normalizeWebsiteCopy(item.description) } : {}),
+    ...(item.badge?.trim() ? { badge: normalizeWebsiteCopy(item.badge.trim()) } : {}),
     ...(item.note?.trim() ? { note: normalizeWebsiteCopy(item.note.trim()) } : {}),
     ...(image ? { image: { ...image, alt: normalizeWebsiteCopy(image.alt) } } : {}),
   };

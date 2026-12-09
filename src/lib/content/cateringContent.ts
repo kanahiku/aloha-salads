@@ -79,7 +79,7 @@ function resolveMain(doc: FetchedCateringMain | null): CateringMainContent {
   const d = CATERING_MAIN_DEFAULTS;
   if (!doc) return d;
 
-  const HIDDEN_TRAYS = new Set(['Aloha Caesar with Chicken Tray', 'Tray of Pita Bread']);
+  const HIDDEN_TRAYS = new Set(['Tray of Pita Bread']);
   const trays: CateringTray[] = (doc.trays ?? [])
     .filter((tray) => tray.name?.trim() && !HIDDEN_TRAYS.has(tray.name.trim()))
     .map((tray) => {

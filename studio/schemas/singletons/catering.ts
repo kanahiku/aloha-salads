@@ -76,8 +76,7 @@ export const cateringContent = defineType({
               name: 'price',
               title: 'Price',
               type: 'string',
-              description: 'Include the currency symbol, for example $42.',
-              validation: (r) => r.required(),
+              description: 'Optional. Include the currency symbol, for example $42.',
             }),
             defineField({
               name: 'image',

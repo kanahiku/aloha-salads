@@ -9,7 +9,7 @@ import type { ContentImage } from '~/lib/content/types';
 
 export interface Props {
   label: string;
-  price: string;
+  price?: string;
   image?: ContentImage;
 }
 
@@ -41,7 +41,7 @@ const { label, price, image } = Astro.props;
   <div class="flex flex-1 flex-col gap-3 px-5 py-5">
     <div class="flex items-center justify-between gap-3">
       <h3 class="font-rough text-h4 font-normal leading-none text-heading">{label}</h3>
-      <span class="shrink-0 font-rough text-h4 font-normal leading-none text-accent">{price}</span>
+      {price && <span class="shrink-0 font-rough text-h4 font-normal leading-none text-accent">{price}</span>}
     </div>
   </div>
 </article>
