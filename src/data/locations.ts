@@ -81,7 +81,7 @@ export const storeLocations: StoreLocation[] = [
     addressLine2: 'Kaneohe, HI 96744',
     phoneDisplay: '(808) 234-6414',
     phoneHref: 'tel:+18082346414',
-    hours: 'Monday - Saturday: 11:00 AM to 7:00 PM · Sunday: 11:00 AM to 6:00 PM',
+    hours: 'Monday - Saturday: 10:00 AM to 8:00 PM · Sunday: 10:00 AM to 6:00 PM',
     href: '/locations/kaneohe',
     mapsEmbedSrc:
       'https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d449890.64104716387!2d-158.0817572!3d21.3684132!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x7c006bd6aef3c96f%3A0xd571e94ef8632356!2sAloha%20Salads!5e1!3m2!1sen!2sph!4v1788467490827!5m2!1sen!2sph',
