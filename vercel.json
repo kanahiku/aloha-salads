@@ -18,12 +18,62 @@
     },
     {
       "source": "/our-locations",
-      "destination": "/locations",
+      "destination": "/locations/",
       "statusCode": 301
     },
     {
       "source": "/our-locations/",
-      "destination": "/locations",
+      "destination": "/locations/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/aloha-salads-reopens-in-mililani-a-fresh-start-in-town-center",
+      "destination": "/locations/mililani/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/aloha-salads-reopens-in-mililani-a-fresh-start-in-town-center/",
+      "destination": "/locations/mililani/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/whats-new-at-aloha-salads-pearlridge-center",
+      "destination": "/locations/pearlridge/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/whats-new-at-aloha-salads-pearlridge-center/",
+      "destination": "/locations/pearlridge/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/the-absolute-best-salads-in-the-us",
+      "destination": "/menu/salads/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/the-absolute-best-salads-in-the-us/",
+      "destination": "/menu/salads/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/honolulu-staff-favorites-the-7-best-grilled-cheese-sandwiches-on-oahu",
+      "destination": "/menu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/honolulu-staff-favorites-the-7-best-grilled-cheese-sandwiches-on-oahu/",
+      "destination": "/menu/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/start-the-new-year-fresh-with-aloha-salads",
+      "destination": "/blog/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/start-the-new-year-fresh-with-aloha-salads/",
+      "destination": "/blog/",
       "statusCode": 301
     },
     {

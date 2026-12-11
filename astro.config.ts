@@ -38,7 +38,15 @@ export default defineConfig({
   }),
 
   redirects: {
-    '/our-locations': { status: 301, destination: '/locations' },
+    '/our-locations': { status: 301, destination: '/locations/' },
+    '/blog/aloha-salads-reopens-in-mililani-a-fresh-start-in-town-center': {
+      status: 301,
+      destination: '/locations/mililani/',
+    },
+    '/blog/whats-new-at-aloha-salads-pearlridge-center': { status: 301, destination: '/locations/pearlridge/' },
+    '/blog/the-absolute-best-salads-in-the-us': { status: 301, destination: '/menu/salads/' },
+    '/blog/honolulu-staff-favorites-the-7-best-grilled-cheese-sandwiches-on-oahu': { status: 301, destination: '/menu/' },
+    '/blog/start-the-new-year-fresh-with-aloha-salads': { status: 301, destination: '/blog/' },
     '/work-with-us': { status: 301, destination: '/careers' },
     '/terms-of-service': { status: 301, destination: '/terms' },
   },
