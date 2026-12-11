@@ -8,7 +8,12 @@ import { isIndexableHost } from '~/lib/indexing';
 const LEGACY_REDIRECTS: Record<string, string> = {
   '/index.html': '/',
   '/work-with-us': '/careers',
-  '/our-locations': '/locations',
+  '/our-locations': '/locations/',
+  '/blog/aloha-salads-reopens-in-mililani-a-fresh-start-in-town-center': '/locations/mililani/',
+  '/blog/whats-new-at-aloha-salads-pearlridge-center': '/locations/pearlridge/',
+  '/blog/the-absolute-best-salads-in-the-us': '/menu/salads/',
+  '/blog/honolulu-staff-favorites-the-7-best-grilled-cheese-sandwiches-on-oahu': '/menu/',
+  '/blog/start-the-new-year-fresh-with-aloha-salads': '/blog/',
   '/terms-of-service': '/terms',
   '/manifest.webmanifest': '/',
 };

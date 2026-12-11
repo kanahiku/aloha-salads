@@ -7,9 +7,11 @@ import CTABanner from '~/components/widgets/CTABanner.astro';
 import { PRIMARY_CTA_HREF, CATERING_CTA_HREF } from '~/config/cta';
 import { getLocationsContent } from '~/lib/content/locationContent';
 import { escapeHtml, textToHtml } from '~/lib/content/richText';
+import { canonicalSiteOrigin, isIndexableHost } from '~/lib/indexing';
 
 const { hub, shared, stores } = await getLocationsContent();
-const metadata = { ...hub.meta, ignoreTitleTemplate: true };
+const canonical = isIndexableHost(Astro.url.host) ? `${canonicalSiteOrigin()}/locations/` : undefined;
+const metadata = { ...hub.meta, ignoreTitleTemplate: true, ...(canonical ? { canonical } : {}) };
 const faqs = hub.faqs.map((faq) => ({ title: faq.question, description: faq.answer }));
 ---
 
