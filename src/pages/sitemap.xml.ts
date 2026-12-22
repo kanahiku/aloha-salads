@@ -51,7 +51,7 @@ ${urls}
     status: 200,
     headers: {
       'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=0, must-revalidate',
+      'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600',
     },
   });
 };

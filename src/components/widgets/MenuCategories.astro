@@ -117,10 +117,12 @@ const CATEGORIES: MenuCategory[] = [
 const excludedCategoryHrefs = new Set([excludeHref, ...excludeHrefs].filter(Boolean));
 const isGrid = excludedCategoryHrefs.size > 0;
 
-const cardCopy = await getMenuCardCopy();
 const cmsCategories = await getMenuCategories();
-const designYourOwnImage = await getMenuItemImage('Design Your Own Salad');
-const healthyFoodImage = await getMenuItemImage('Ono Island Ahi');
+const [cardCopy, designYourOwnImage, healthyFoodImage] = await Promise.all([
+  getMenuCardCopy(cmsCategories),
+  getMenuItemImage('Design Your Own Salad', cmsCategories),
+  getMenuItemImage('Ono Island Ahi', cmsCategories),
+]);
 const cmsCategoryByHref = new Map(cmsCategories.map((category) => [category.href, category]));
 
 const categories = CATEGORIES.map((cat) => {

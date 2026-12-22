@@ -1,5 +1,6 @@
 import type { BlogPost, NavigationContent, Testimonial, MenuCategory, MenuItem, PressItem } from './types';
 import {
+  dedupeInFlight,
   getSanityBlogPost,
   getSanityBlogPosts,
   getSanityBlogPostSlugs,
@@ -13,7 +14,6 @@ import { blogPosts as localBlogPosts } from '../../data/pages/blogPosts';
 import { navigationData } from '../../data/navigation';
 import { storeLocations } from '../../data/locations';
 import { applyMenuDisplayOverrides, normalizeMenuTitle } from './menuDisplay';
-
 
 const LEGAL_FOOTER_LINKS = [
   { text: 'Privacy Policy', href: '/privacy-policy' },
@@ -121,15 +121,17 @@ function fillFootNoteYear(nav: NavigationContent): NavigationContent {
 
 /** Header, footer and announcement bar. Sanity first; the local data in `~/data/navigation` is the safety net. */
 export async function getNavigationContent(): Promise<NavigationContent> {
-  try {
-    const nav = await getSanityNavigationContent();
-    if (nav?.header && nav?.footer) {
-      return fillFootNoteYear(hidePagesFromUi(ensureStoreLinks(ensureLegalFooterLinks(nav))));
+  return dedupeInFlight('navigation', async () => {
+    try {
+      const nav = await getSanityNavigationContent();
+      if (nav?.header && nav?.footer) {
+        return fillFootNoteYear(hidePagesFromUi(ensureStoreLinks(ensureLegalFooterLinks(nav))));
+      }
+    } catch (error) {
+      console.warn('Sanity navigation unavailable; using local fallback.', error);
     }
-  } catch (error) {
-    console.warn('Sanity navigation unavailable; using local fallback.', error);
-  }
-  return fillFootNoteYear(hidePagesFromUi(ensureStoreLinks(ensureLegalFooterLinks(navigationData))));
+    return fillFootNoteYear(hidePagesFromUi(ensureStoreLinks(ensureLegalFooterLinks(navigationData))));
+  });
 }
 
 export async function getBlogPostSlugs(): Promise<string[]> {
@@ -233,6 +235,7 @@ export async function getBlogPost(slug: string): Promise<BlogPost | undefined> {
   try {
     sanity = (await getSanityBlogPost(slug)) ?? undefined;
   } catch (error) {
+    if (!local) throw error;
     console.warn(`Sanity blog post "${slug}" unavailable; checking local articles.`, error);
   }
 
@@ -280,12 +283,14 @@ export async function getTestimonials(): Promise<Testimonial[]> {
 }
 
 export async function getMenuCategories(): Promise<MenuCategory[]> {
-  try {
-    return applyMenuDisplayOverrides(await getSanityMenuCategories());
-  } catch (error) {
-    console.warn('Sanity menu unavailable.', error);
-    return [];
-  }
+  return dedupeInFlight('menuCategories', async () => {
+    try {
+      return applyMenuDisplayOverrides(await getSanityMenuCategories());
+    } catch (error) {
+      console.warn('Sanity menu unavailable.', error);
+      return [];
+    }
+  });
 }
 
 export async function getMenuCategory(slug: string): Promise<MenuCategory | undefined> {
@@ -295,9 +300,12 @@ export async function getMenuCategory(slug: string): Promise<MenuCategory | unde
 }
 
 /** First photo found for a menu item title, across all categories (used for cards that reuse a dish photo). */
-export async function getMenuItemImage(title: string): Promise<MenuItem['image'] | undefined> {
+export async function getMenuItemImage(
+  title: string,
+  prefetchedCategories?: MenuCategory[]
+): Promise<MenuItem['image'] | undefined> {
   const target = normalizeMenuTitle(title);
-  const categories = await getMenuCategories();
+  const categories = prefetchedCategories ?? (await getMenuCategories());
   for (const category of categories) {
     const match = category.items.find((item) => normalizeMenuTitle(item.title) === target && item.image?.src);
     if (match?.image) return match.image;

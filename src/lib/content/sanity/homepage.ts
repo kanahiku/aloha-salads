@@ -65,7 +65,12 @@ function resolveNewLocationVideo(doc: FetchedHomepageImages | null): HomepageIma
 }
 
 export async function getSanityHomepageImages(): Promise<HomepageImages> {
-  const doc = await sanityClient.fetch<FetchedHomepageImages | null>(HOMEPAGE_IMAGES_QUERY);
+  let doc: FetchedHomepageImages | null = null;
+  try {
+    doc = await sanityClient.fetch<FetchedHomepageImages | null>(HOMEPAGE_IMAGES_QUERY);
+  } catch (error) {
+    console.warn('[homepage] Sanity image fetch failed, using fallbacks:', (error as Error).message);
+  }
 
   return {
     hero: resolveContentImage(doc?.heroImage),

@@ -240,13 +240,15 @@ export async function getMenuPageData(slug: string) {
  * Written under Menu → Menu page → "Category cards". A card left empty falls back to the category's own
  * description (Menu → Categories), then to the approved default.
  */
-export async function getMenuCardCopy(): Promise<Map<string, MenuCardCopy>> {
+export async function getMenuCardCopy(
+  prefetchedCategories?: Awaited<ReturnType<typeof getMenuCategories>>
+): Promise<Map<string, MenuCardCopy>> {
   const [doc, categories] = await Promise.all([
     fetchOrNull<{ cards?: Array<{ slug?: string | null; label?: string | null; description?: string | null }> | null }>(
       'menu cards',
       `*[_type == "menuHub" && _id == "singleton-menu"][0]{ "cards": categoryCards[]{ slug, label, description } }`
     ),
-    getMenuCategories(),
+    prefetchedCategories ? Promise.resolve(prefetchedCategories) : getMenuCategories(),
   ]);
   const authored = new Map((doc?.cards ?? []).map((card) => [card.slug ?? '', card]));
   const categoryDescription = new Map(categories.map((category) => [category.slug ?? '', category.description]));

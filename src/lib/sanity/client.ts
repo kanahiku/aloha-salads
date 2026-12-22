@@ -10,7 +10,7 @@ export const sanityClient = createClient({
   projectId,
   dataset,
   apiVersion: '2026-09-15',
-  useCdn: false,
+  useCdn: true,
   perspective: 'published',
   ...(token ? { token } : {}),
 });

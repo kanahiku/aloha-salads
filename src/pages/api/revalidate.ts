@@ -3,18 +3,19 @@ export const prerender = false;
 import type { APIRoute } from 'astro';
 import { timingSafeEqual } from 'node:crypto';
 import { getPublicContentPaths } from '~/lib/content';
+import { resolveRevalidatePaths, type RevalidateWebhookPayload } from '~/lib/sanity/revalidatePaths';
 
 /**
  * Sanity webhook (Manage → API → Webhooks):
- * URL: https://YOUR_DOMAIN/api/revalidate
+ * URL: https://www.alohasalads.com/api/revalidate
  * Method: POST
  * Header: Authorization: Bearer <SANITY_REVALIDATE_SECRET>
  * Trigger: Create / Update / Delete
  * Filter: !(_id in path("drafts.**"))
- * Projection: {_id,_type,"slug": slug.current}
+ * Projection: {_id,_type,"slug": coalesce(slug.current, slug),previousSlug,relatedPages}
  *
- * On publish, this refreshes cached HTML (ISR) so new blog posts
- * go live without a Vercel rebuild.
+ * On publish, this refreshes only the affected cached HTML (ISR) paths
+ * (or all public paths for global documents / unknown payloads).
  */
 
 function secretsEqual(provided: string, expected: string) {
@@ -72,7 +73,15 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const origin = new URL(request.url).origin;
-  const paths = [...new Set(await getPublicContentPaths())];
+  let payload: RevalidateWebhookPayload | null = null;
+  try {
+    payload = (await request.json()) as RevalidateWebhookPayload;
+  } catch {
+    // Empty or non-JSON body — fall back to revalidating all public paths.
+  }
+
+  const targeted = resolveRevalidatePaths(payload);
+  const paths = [...new Set(targeted ?? (await getPublicContentPaths()))];
 
   const results = await Promise.all(
     paths.map(async (path) => {

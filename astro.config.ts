@@ -31,7 +31,7 @@ export default defineConfig({
   adapter: vercel({
     edgeMiddleware: true,
     isr: {
-      expiration: 60 * 5,
+      expiration: 60 * 60,
       bypassToken: isrBypassToken,
       exclude: [/^\/api(\/|$)/, '/sitemap.xml', '/robots.txt'],
     },

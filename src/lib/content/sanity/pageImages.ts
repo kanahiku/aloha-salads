@@ -19,8 +19,17 @@ const ABOUT_IMAGES_QUERY = /* groq */ `
   }
 `;
 
+async function fetchImagesOrNull<T>(label: string, query: string): Promise<T | null> {
+  try {
+    return (await sanityClient.fetch<T | null>(query)) ?? null;
+  } catch (error) {
+    console.warn(`[${label}] Sanity image fetch failed, using fallbacks:`, (error as Error).message);
+    return null;
+  }
+}
+
 export async function getSanityAboutImages(): Promise<AboutImages> {
-  const doc = await sanityClient.fetch<FetchedAboutImages | null>(ABOUT_IMAGES_QUERY);
+  const doc = await fetchImagesOrNull<FetchedAboutImages>('about', ABOUT_IMAGES_QUERY);
 
   return {
     hero: resolveContentImage(doc?.heroImage),
@@ -39,7 +48,7 @@ const CAREERS_IMAGES_QUERY = /* groq */ `
 `;
 
 export async function getSanityCareersImages(): Promise<CareersImages> {
-  const doc = await sanityClient.fetch<{ heroImage?: FetchedImage | null } | null>(CAREERS_IMAGES_QUERY);
+  const doc = await fetchImagesOrNull<{ heroImage?: FetchedImage | null }>('careers', CAREERS_IMAGES_QUERY);
 
   return { hero: resolveContentImage(doc?.heroImage) };
 }
@@ -59,7 +68,7 @@ const INGREDIENTS_IMAGES_QUERY = /* groq */ `
 `;
 
 export async function getSanityIngredientsImages(): Promise<IngredientsImages> {
-  const doc = await sanityClient.fetch<FetchedIngredientsImages | null>(INGREDIENTS_IMAGES_QUERY);
+  const doc = await fetchImagesOrNull<FetchedIngredientsImages>('ingredients', INGREDIENTS_IMAGES_QUERY);
 
   return {
     hero: resolveContentImage(doc?.heroImage),
@@ -118,7 +127,7 @@ const MENU_PAGES_IMAGES_QUERY = /* groq */ `
 `;
 
 export async function getSanityMenuPagesImages(): Promise<MenuPagesImages> {
-  const doc = await sanityClient.fetch<FetchedMenuPagesImages | null>(MENU_PAGES_IMAGES_QUERY);
+  const doc = await fetchImagesOrNull<FetchedMenuPagesImages>('menu pages', MENU_PAGES_IMAGES_QUERY);
 
   return {
     menuHubHero: resolveContentImage(doc?.menuHubHeroImage),

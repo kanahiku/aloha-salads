@@ -55,3 +55,16 @@ export function textOr(value: string | null | undefined, fallback: string): stri
   const trimmed = value?.trim();
   return trimmed ? normalizeWebsiteCopy(trimmed) : fallback;
 }
+
+const inFlightRequests = new Map<string, Promise<unknown>>();
+
+/** Share a single in-flight promise across concurrent callers without caching settled results. */
+export function dedupeInFlight<T>(key: string, fn: () => Promise<T>): Promise<T> {
+  const existing = inFlightRequests.get(key) as Promise<T> | undefined;
+  if (existing) return existing;
+  const promise = fn().finally(() => {
+    inFlightRequests.delete(key);
+  });
+  inFlightRequests.set(key, promise);
+  return promise;
+}

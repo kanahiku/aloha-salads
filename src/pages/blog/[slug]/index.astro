@@ -14,7 +14,16 @@ import { PRIMARY_CTA_HREF, PRIMARY_CTA_LABEL } from '~/config/cta';
 export const prerender = false;
 
 const slug = Astro.params.slug;
-const post = typeof slug === 'string' ? await getBlogPost(slug) : undefined;
+let post;
+try {
+  post = typeof slug === 'string' ? await getBlogPost(slug) : undefined;
+} catch (error) {
+  console.error(`[blog/${slug}] Sanity fetch failed:`, error);
+  return new Response('Temporarily unavailable', {
+    status: 503,
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+  });
+}
 
 if (!post) {
   return Astro.redirect('/blog', 301);
