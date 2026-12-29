@@ -40,6 +40,30 @@ function asPath(path: string) {
   return trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
 }
 
+/**
+ * Expand every non-root path into both no-slash and trailing-slash variants
+ * because Vercel ISR caches `/path` and `/path/` under separate keys.
+ */
+function expandSlashVariants(rawPaths: string[]): string[] {
+  const expanded = new Set<string>();
+  for (const raw of rawPaths) {
+    const normalized = asPath(raw);
+    const withoutSlash = normalized.replace(/\/+$/, '');
+    if (!withoutSlash) {
+      expanded.add('/');
+      continue;
+    }
+    expanded.add(withoutSlash);
+    const lastSegment = withoutSlash.slice(withoutSlash.lastIndexOf('/') + 1);
+    if (!lastSegment.includes('.')) {
+      expanded.add(`${withoutSlash}/`);
+    }
+  }
+  return [...expanded];
+}
+
+const REVALIDATE_BATCH_SIZE = 10;
+
 async function revalidatePath(origin: string, path: string, bypassToken: string) {
   const url = new URL(asPath(path), origin).toString();
   const response = await fetch(url, {
@@ -81,25 +105,33 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const targeted = resolveRevalidatePaths(payload);
-  const paths = [...new Set(targeted ?? (await getPublicContentPaths()))];
+  const paths = expandSlashVariants(targeted ?? (await getPublicContentPaths()));
 
-  const results = await Promise.all(
-    paths.map(async (path) => {
-      try {
-        return await revalidatePath(origin, path, bypassToken);
-      } catch (error) {
-        return {
-          path,
-          status: 0,
-          error: error instanceof Error ? error.message : 'revalidate failed',
-        };
-      }
-    })
-  );
+  const results: Array<{ path: string; status: number; cache?: string | null; error?: string }> = [];
+  for (let i = 0; i < paths.length; i += REVALIDATE_BATCH_SIZE) {
+    const batch = paths.slice(i, i + REVALIDATE_BATCH_SIZE);
+    const batchResults = await Promise.all(
+      batch.map(async (path) => {
+        try {
+          return await revalidatePath(origin, path, bypassToken);
+        } catch (error) {
+          return {
+            path,
+            status: 0,
+            error: error instanceof Error ? error.message : 'revalidate failed',
+          };
+        }
+      })
+    );
+    results.push(...batchResults);
+  }
+
+  const failed = results.filter((r) => r.status === 0 || r.status >= 400).length;
 
   return new Response(
     JSON.stringify({
       revalidated: results.length,
+      failed,
       results,
     }),
     {
